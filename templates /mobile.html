@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AURO Mobile — ผู้ช่วยสุขภาพส่วนตัวและจองรับยาด่วน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Kanit', 'sans-serif'], body: ['IBM Plex Sans Thai', 'sans-serif'] },
+                    colors: { auro: { 50: '#f0fdfa', 100: '#ccfbf1', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e', 900: '#134e4a' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+        .font-body { font-family: 'IBM Plex Sans Thai', sans-serif; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex justify-center">
+
+    <!-- Mobile App Shell -->
+    <div class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col relative">
+
+        <!-- App Header -->
+        <header class="bg-gradient-to-r from-slate-900 to-teal-950 text-white px-5 py-4 flex items-center justify-between sticky top-0 z-20 no-print">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-teal-500 text-slate-950 flex items-center justify-center font-bold">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="font-bold text-base leading-none">AURO Mobile</div>
+                    <div id="mob-header-user" class="text-[11px] text-teal-300 font-body mt-1">ยังไม่ได้เข้าสู่ระบบ</div>
+                </div>
+            </div>
+            <button id="btn-mob-logout" onclick="logoutMobile()" class="hidden text-xs px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200">
+                สลับบัญชี
+            </button>
+        </header>
+
+        <!-- ==================== VIEW 0: LOGIN / REGISTER ==================== -->
+        <section id="mob-login-view" class="flex-1 p-6 flex flex-col justify-center">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 rounded-2xl bg-auro-50 text-auro-600 flex items-center justify-center mx-auto mb-3 border border-auro-200">
+                    <i data-lucide="nfc" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900">เข้าสู่ระบบสุขภาพส่วนตัว</h1>
+                <p class="text-xs text-slate-500 font-body mt-1">กรอกรหัสบัตร NFC ของคุณเพื่อซักประวัติล่วงหน้าและดูสมุดสุขภาพ</p>
+            </div>
+
+            <div class="space-y-3 bg-slate-50 p-5 rounded-3xl border border-slate-200">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสบัตรสมาชิก NFC (เช่น 90BDAF9E หรือ 03C65728)</label>
+                    <input type="text" id="mob-login-uid" placeholder="กรอกรหัสบัตร NFC..." class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white font-mono text-sm uppercase focus:outline-none focus:border-auro-600">
+                </div>
+                <button onclick="loginMobileUser()" class="w-full py-3.5 rounded-2xl bg-auro-600 hover:bg-auro-700 text-white font-semibold text-sm shadow-md">
+                    เข้าสู่ระบบ
+                </button>
+                <div class="text-center pt-1">
+                    <button onclick="toggleMobRegister()" class="text-xs text-auro-700 font-semibold underline">ยังไม่มีรหัสบัตร? ลงทะเบียนบัญชีใหม่</button>
+                </div>
+            </div>
+
+            <!-- Register Box -->
+            <div id="mob-register-box" class="hidden mt-4 bg-amber-50 p-5 rounded-3xl border border-amber-200 space-y-2.5">
+                <div class="text-xs font-bold text-amber-900">ลงทะเบียนบัญชีใหม่ (เชื่อมบัตร NFC)</div>
+                <input type="text" id="mob-reg-uid" placeholder="รหัสบัตร NFC (8 หลัก) *" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-xs font-mono uppercase">
+                <input type="text" id="mob-reg-name" placeholder="ชื่อ - นามสกุล *" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-xs font-body">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" id="mob-reg-age" placeholder="อายุ (ปี)" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-xs font-body">
+                    <input type="text" id="mob-reg-allergy" placeholder="ประวัติแพ้ยา (ถ้ามี)" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-xs font-body">
+                </div>
+                <input type="text" id="mob-reg-chronic" placeholder="โรคประจำตัว (ถ้ามี)" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-xs font-body">
+                <button onclick="registerMobileUser()" class="w-full py-3 rounded-xl bg-amber-600 text-white text-xs font-bold">สร้างบัญชีและเข้าใช้งาน</button>
+            </div>
+        </section>
+
+        <!-- ==================== MAIN APP TABS ==================== -->
+        <div id="mob-app-content" class="hidden flex-1 flex flex-col pb-20">
+
+            <!-- TAB 1: AI SYMPTOM CHAT & FAST-TRACK -->
+            <section id="tab-chat" class="flex-1 flex flex-col p-4">
+                <!-- Active Fast-Track Ticket Banner -->
+                <div id="mob-active-ft-card" class="hidden mb-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-2xl p-4 shadow-md">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">🎫 บัตรคิวรับยาด่วนพร้อมใช้งาน</span>
+                        <span id="mob-ft-code" class="font-mono font-bold text-sm">FT-0000</span>
+                    </div>
+                    <div class="text-xs font-body mt-1">ยาที่จองไว้: <span id="mob-ft-meds" class="font-bold">-</span></div>
+                    <div class="text-[11px] text-teal-100 font-body mt-1">เดินไปที่ตู้ AURO แล้วแตะบัตร NFC เพื่อรับยาได้ทันที (หมดอายุ <span id="mob-ft-exp">-</span>)</div>
+                </div>
+
+                <!-- Chat Messages Area -->
+                <div id="mob-chat-box" class="flex-1 overflow-y-auto space-y-3 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 min-h-[340px] max-h-[430px]">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-auro-600 text-white flex items-center justify-center shrink-0 text-xs font-bold">AI</div>
+                        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 text-xs text-slate-700 font-body leading-relaxed shadow-xs">
+                            สวัสดีครับ! ผมคือผู้ช่วยแพทย์ AI ประจำตู้ AURO วันนี้คุณมีอาการไม่สบายตรงไหน เล่าให้ผมฟังได้เลยครับ พอซักประวัติเสร็จคุณสามารถกดจองรับยาด่วนเพื่อไปแตะบัตรรับยาหน้าตู้ได้ทันทีโดยไม่ต้องรอคิวครับ
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prescription Action Card (Appears when AI is ready) -->
+                <div id="mob-prescribe-card" class="hidden mt-3 bg-auro-50 border-2 border-auro-500 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-auro-900">✅ AI สรุปชุดยาที่เหมาะสมแล้ว</span>
+                        <span id="mob-pres-cmd" class="text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-auro-200 text-auro-700">1:2</span>
+                    </div>
+                    <p id="mob-pres-meds" class="text-xs font-bold text-slate-800 font-body mb-1"></p>
+                    <p id="mob-pres-inst" class="text-[11px] text-slate-600 font-body mb-3"></p>
+                    <button onclick="issueFastTrackTicket()" class="w-full py-3 rounded-xl bg-auro-600 hover:bg-auro-700 text-white text-xs font-bold shadow-md flex items-center justify-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>บันทึกคำสั่งรับยาครั้งเดียว (ส่งไปที่ตู้ AURO)</span>
+                    </button>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="mt-3 flex gap-2">
+                    <input type="text" id="mob-chat-input" onkeypress="if(event.key==='Enter') sendMobileChat()" placeholder="พิมพ์อาการของคุณ เช่น ปวดหัว ตัวร้อน มีน้ำมูก..." class="flex-1 px-4 py-3 rounded-2xl border border-slate-300 bg-white text-xs font-body focus:outline-none focus:border-auro-600">
+                    <button onclick="sendMobileChat()" id="btn-mob-send" class="px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: PERSONAL HEALTH VAULT & MANUAL HISTORY -->
+            <section id="tab-vault" class="hidden flex-1 p-4 space-y-4 overflow-y-auto">
+                <div class="bg-slate-900 text-white rounded-2xl p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-base font-bold" id="vault-name">-</div>
+                            <div class="text-xs text-teal-300 font-mono" id="vault-uid">NFC: -</div>
+                        </div>
+                        <button onclick="toggleManualHistoryModal()" class="py-2 px-3 rounded-xl bg-teal-500 text-slate-950 text-xs font-bold">
+                            + เพิ่มประวัติเอง
+                        </button>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-xs font-body">
+                        <div>อายุ: <span id="vault-age" class="font-bold">-</span> ปี</div>
+                        <div>แพ้ยา: <span id="vault-allergy" class="font-bold text-rose-300">-</span></div>
+                        <div class="col-span-2">โรคประจำตัว: <span id="vault-chronic" class="font-bold text-amber-300">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Add Manual History Box -->
+                <div id="mob-manual-hist-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-bold text-amber-900">บันทึกประวัติการรักษา / ข้อมูลสุขภาพเพิ่มเติม</div>
+                    <input type="text" id="man-symptom" placeholder="อาการหรือหัวข้อตรวจ (เช่น ตรวจสุขภาพประจำปี / ไข้หวัด) *" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-body">
+                    <input type="text" id="man-meds" placeholder="ยาที่ได้รับหรือผลวินิจฉัยจากแพทย์" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-body">
+                    <input type="text" id="man-note" placeholder="ค่าตรวจเพิ่มเติม (เช่น ความดัน 120/80)" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-body">
+                    <button onclick="submitManualHistory()" class="w-full py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold">บันทึกลงสมุดสุขภาพ</button>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-sm text-slate-800 mb-2">ประวัติการรับยาและผลคัดกรองทั้งหมด</h3>
+                    <div id="vault-history-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- TAB 3: INSURANCE E-HEALTH REPORT -->
+            <section id="tab-insurance" class="hidden flex-1 p-4 space-y-4 overflow-y-auto">
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 no-print">
+                    <div class="flex items-center gap-2 text-blue-900 font-bold text-sm mb-1">
+                        <i data-lucide="file-badge-2" class="w-5 h-5 text-blue-600"></i>
+                        <span>ขอเอกสารสรุปสุขภาพยื่นสมัคร / เคลมประกัน</span>
+                    </div>
+                    <p class="text-xs text-blue-800 font-body leading-relaxed mb-3">
+                        ระบบจะประมวลผลสถิติสัญญาณชีพ ประวัติการเจ็บป่วย ประวัติแพ้ยา และแนวโน้มสุขภาพจิต เพื่อออกเอกสารรับรองข้อมูลสุขภาพดิจิทัลสำหรับยื่นบริษัทประกันได้ทันทีโดยไม่ต้องรอคิวตรวจซ้ำซ้อน
+                    </p>
+                    <label class="flex items-start gap-2 text-xs text-slate-700 font-body mb-3 cursor-pointer">
+                        <input type="checkbox" id="ins-consent-check" class="mt-0.5 rounded text-blue-600">
+                        <span>ข้าพเจ้ายินยอมให้ระบบ AURO สรุปและเปิดเผยประวัติสุขภาพส่วนบุคคลเพื่อใช้ประกอบการพิจารณาประกันสุขภาพ (PDPA Consent)</span>
+                    </label>
+                    <button onclick="generateInsuranceReport()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
+                        ออกรายงานสุขภาพดิจิทัล (E-Health Report)
+                    </button>
+                </div>
+
+                <!-- Generated Certificate Preview -->
+                <div id="ins-report-preview" class="hidden bg-white border-2 border-slate-800 rounded-2xl p-5 shadow-md space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <div>
+                            <div class="text-xs font-bold text-auro-700">AURO HEALTH & TELE-TRIAGE</div>
+                            <div class="text-base font-bold text-slate-900">รายงานสรุปประวัติสุขภาพ</div>
+                        </div>
+                        <div class="text-right">
+                            <div id="rep-id" class="text-[11px] font-mono font-bold text-slate-700">-</div>
+                            <div id="rep-date" class="text-[10px] text-slate-400 font-body">-</div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs font-body space-y-1 bg-slate-50 p-3 rounded-xl">
+                        <div><strong>ชื่อ-นามสกุล:</strong> <span id="rep-name">-</span> (อายุ <span id="rep-age">-</span> ปี)</div>
+                        <div><strong>รหัสอ้างอิงสมาชิก:</strong> <span id="rep-uid" class="font-mono">-</span></div>
+                        <div><strong>ประวัติแพ้ยา:</strong> <span id="rep-allergy" class="text-rose-600 font-semibold">-</span></div>
+                        <div><strong>โรคประจำตัว:</strong> <span id="rep-chronic">-</span></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-center text-xs font-body">
+                        <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-100">
+                            <div class="text-[10px] text-slate-500">อุณหภูมิเฉลี่ย</div>
+                            <div id="rep-temp" class="font-bold text-slate-900">-</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-100">
+                            <div class="text-[10px] text-slate-500">ชีพจร / ออกซิเจนเฉลี่ย</div>
+                            <div id="rep-vitals" class="font-bold text-slate-900">-</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-100">
+                            <div class="text-[10px] text-slate-500">คะแนนสุขภาพจิตเฉลี่ย</div>
+                            <div id="rep-mental" class="font-bold text-slate-900">-</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-100">
+                            <div class="text-[10px] text-slate-500">ระดับความเสี่ยงสุขภาพ</div>
+                            <div id="rep-risk" class="font-bold text-auro-700">-</div>
+                        </div>
+                    </div>
+
+                    <div id="rep-history-summary" class="text-[11px] font-body text-slate-600 space-y-1 border-t border-slate-200 pt-2"></div>
+
+                    <button onclick="window.print()" class="no-print w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-2">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>บันทึกเป็น PDF / พิมพ์เอกสารยื่นประกัน</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Bottom Navigation Bar -->
+            <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 grid grid-cols-3 py-2 z-30 no-print">
+                <button onclick="switchMobTab('chat')" id="nav-chat" class="flex flex-col items-center gap-1 text-auro-600 font-bold text-[11px]">
+                    <i data-lucide="message-square-heart" class="w-5 h-5"></i><span>AI ซักประวัติ</span>
+                </button>
+                <button onclick="switchMobTab('vault')" id="nav-vault" class="flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px]">
+                    <i data-lucide="folder-heart" class="w-5 h-5"></i><span>สมุดสุขภาพ</span>
+                </button>
+                <button onclick="switchMobTab('insurance')" id="nav-insurance" class="flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px]">
+                    <i data-lucide="file-check-2" class="w-5 h-5"></i><span>ยื่นประกัน</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <script>
+        let mobState = {
+            uid: localStorage.getItem('auro_mob_uid') || '',
+            user: null,
+            chatHistory: [],
+            pendingPrescribe: null
+        };
+
+        function toggleMobRegister() {
+            document.getElementById('mob-register-box').classList.toggle('hidden');
+        }
+
+        async function registerMobileUser() {
+            const uid = document.getElementById('mob-reg-uid').value.trim();
+            const name = document.getElementById('mob-reg-name').value.trim();
+            const age = document.getElementById('mob-reg-age').value.trim();
+            const allergy = document.getElementById('mob-reg-allergy').value.trim();
+            const chronic = document.getElementById('mob-reg-chronic').value.trim();
+
+            const res = await fetch('/register_nfc', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uid, name, age, allergy, chronic })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                document.getElementById('mob-login-uid').value = data.uid;
+                loginMobileUser();
+            } else {
+                alert(data.message);
+            }
+        }
+
+        async function loginMobileUser() {
+            const uid = document.getElementById('mob-login-uid').value.trim().toUpperCase();
+            if (!uid) { alert('กรุณากรอกรหัสบัตร NFC'); return; }
+
+            const res = await fetch('/get_user_account', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uid })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                mobState.uid = data.uid;
+                mobState.user = data.user;
+                localStorage.setItem('auro_mob_uid', data.uid);
+
+                document.getElementById('mob-login-view').classList.add('hidden');
+                document.getElementById('mob-app-content').classList.remove('hidden');
+                document.getElementById('btn-mob-logout').classList.remove('hidden');
+                document.getElementById('mob-header-user').textContent = `${data.user.name} (${data.uid})`;
+
+                if (data.fast_track) {
+                    showActiveFastTrack(data.fast_track);
+                }
+                renderVaultData();
+                lucide.createIcons();
+            } else {
+                alert('ไม่พบรหัสบัตรนี้ในระบบ กรุณากดลงทะเบียนบัญชีใหม่ด้านล่างครับ');
+            }
+        }
+
+        function logoutMobile() {
+            localStorage.removeItem('auro_mob_uid');
+            mobState.uid = '';
+            mobState.user = null;
+            document.getElementById('mob-app-content').classList.add('hidden');
+            document.getElementById('btn-mob-logout').classList.add('hidden');
+            document.getElementById('mob-login-view').classList.remove('hidden');
+            document.getElementById('mob-header-user').textContent = 'ยังไม่ได้เข้าสู่ระบบ';
+        }
+
+        function switchMobTab(tab) {
+            ['chat', 'vault', 'insurance'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`nav-${t}`).className = 'flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px]';
+            });
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`nav-${tab}`).className = 'flex flex-col items-center gap-1 text-auro-600 font-bold text-[11px]';
+            if (tab === 'vault') refreshAccountData();
+            lucide.createIcons();
+        }
+
+        async function refreshAccountData() {
+            if (!mobState.uid) return;
+            const res = await fetch('/get_user_account', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uid: mobState.uid })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                mobState.user = data.user;
+                renderVaultData();
+            }
+        }
+
+        function showActiveFastTrack(ft) {
+            document.getElementById('mob-active-ft-card').classList.remove('hidden');
+            document.getElementById('mob-ft-code').textContent = ft.token;
+            document.getElementById('mob-ft-meds').textContent = ft.meds_summary;
+            document.getElementById('mob-ft-exp').textContent = ft.expires_display;
+        }
+
+        async function sendMobileChat() {
+            const input = document.getElementById('mob-chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            mobState.chatHistory.push({ role: 'user', content: text });
+            appendChatBubble('user', text);
+
+            const btn = document.getElementById('btn-mob-send');
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/mobile/chat', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uid: mobState.uid, messages: mobState.chatHistory })
+                });
+                const data = await res.json();
+                if (data.status === 'emergency') {
+                    appendChatBubble('emergency', data.reply);
+                } else if (data.status === 'success') {
+                    mobState.chatHistory.push({ role: 'assistant', content: data.reply });
+                    appendChatBubble('ai', data.reply);
+                    if (data.prescribe) {
+                        mobState.pendingPrescribe = data.prescribe;
+                        document.getElementById('mob-prescribe-card').classList.remove('hidden');
+                        document.getElementById('mob-pres-cmd').textContent = data.prescribe.drugcommand;
+                        document.getElementById('mob-pres-meds').textContent = `💊 ${data.prescribe.meds_names.join(', ')} (ชนิดละ 2 เม็ด)`;
+                        document.getElementById('mob-pres-inst').textContent = data.prescribe.instruction;
+                    }
+                }
+            } finally {
+                btn.disabled = false;
+                lucide.createIcons();
+            }
+        }
+
+        function appendChatBubble(sender, text) {
+            const box = document.getElementById('mob-chat-box');
+            if (sender === 'user') {
+                box.innerHTML += `<div class="flex justify-end"><div class="bg-auro-600 text-white rounded-2xl rounded-tr-none p-3 text-xs font-body max-w-[80%] shadow-xs">${text}</div></div>`;
+            } else if (sender === 'emergency') {
+                box.innerHTML += `<div class="bg-rose-100 border border-rose-400 text-rose-900 rounded-2xl p-3 text-xs font-body font-semibold">${text}</div>`;
+            } else {
+                box.innerHTML += `<div class="flex items-start gap-2.5"><div class="w-8 h-8 rounded-full bg-auro-600 text-white flex items-center justify-center shrink-0 text-xs font-bold">AI</div><div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 text-xs text-slate-700 font-body leading-relaxed shadow-xs">${text}</div></div>`;
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function issueFastTrackTicket() {
+            if (!mobState.pendingPrescribe) return;
+            const res = await fetch('/api/mobile/create_fast_track', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    uid: mobState.uid,
+                    drugcommand: mobState.pendingPrescribe.drugcommand,
+                    symptom_summary: mobState.pendingPrescribe.symptom_summary,
+                    instruction: mobState.pendingPrescribe.instruction
+                })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                document.getElementById('mob-prescribe-card').classList.add('hidden');
+                showActiveFastTrack(data.fast_track);
+                alert(`✅ สร้างรหัสรับยาด่วน ${data.fast_track.token} สำเร็จ!\nสามารถเดินไปแตะบัตร NFC ที่หน้าตู้ AURO เพื่อกดยืนยันรับยาได้ทันทีครับ`);
+            } else {
+                alert(data.message);
+            }
+        }
+
+        function renderVaultData() {
+            if (!mobState.user) return;
+            document.getElementById('vault-name').textContent = mobState.user.name;
+            document.getElementById('vault-uid').textContent = `NFC: ${mobState.uid}`;
+            document.getElementById('vault-age').textContent = mobState.user.age || '-';
+            document.getElementById('vault-allergy').textContent = mobState.user.allergy || 'ไม่มีประวัติแพ้ยา';
+            document.getElementById('vault-chronic').textContent = mobState.user.chronic || 'ไม่มีโรคประจำตัว';
+
+            const hist = [...(mobState.user.history || [])].reverse();
+            const listEl = document.getElementById('vault-history-list');
+            if (hist.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 font-body bg-slate-50 rounded-2xl">ยังไม่มีประวัติการรักษา</div>`;
+            } else {
+                listEl.innerHTML = hist.map(item => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-body space-y-1">
+                        <div class="flex justify-between font-bold text-auro-700">
+                            <span>${item.date}</span>
+                            <span>${item.source || ''}</span>
+                        </div>
+                        <div class="font-bold text-slate-900">อาการ: ${item.symptom_summary}</div>
+                        <div class="text-slate-500">📊 ${item.vitals_summary} | สุขภาพใจ: ${item.mental_score}</div>
+                        <div class="text-teal-800 font-medium">💊 ${item.meds_summary}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleManualHistoryModal() {
+            document.getElementById('mob-manual-hist-box').classList.toggle('hidden');
+        }
+
+        async function submitManualHistory() {
+            const symptom = document.getElementById('man-symptom').value.trim();
+            const meds = document.getElementById('man-meds').value.trim();
+            const note = document.getElementById('man-note').value.trim();
+            const res = await fetch('/api/mobile/add_manual_history', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uid: mobState.uid, symptom, meds, note })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                mobState.user = data.user;
+                document.getElementById('man-symptom').value = '';
+                document.getElementById('man-meds').value = '';
+                document.getElementById('man-note').value = '';
+                toggleManualHistoryModal();
+                renderVaultData();
+            } else {
+                alert(data.message);
+            }
+        }
+
+        async function generateInsuranceReport() {
+            const consent = document.getElementById('ins-consent-check').checked;
+            const res = await fetch('/api/mobile/insurance_report', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uid: mobState.uid, consent })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                const r = data.report;
+                document.getElementById('ins-report-preview').classList.remove('hidden');
+                document.getElementById('rep-id').textContent = r.report_id;
+                document.getElementById('rep-date').textContent = `ออกเอกสาร: ${r.issued_at}`;
+                document.getElementById('rep-name').textContent = r.patient.name;
+                document.getElementById('rep-age').textContent = r.patient.age;
+                document.getElementById('rep-uid').textContent = r.patient.uid;
+                document.getElementById('rep-allergy').textContent = r.patient.allergy;
+                document.getElementById('rep-chronic').textContent = r.patient.chronic;
+                document.getElementById('rep-temp').textContent = r.summary_metrics.avg_temp;
+                document.getElementById('rep-vitals').textContent = `${r.summary_metrics.avg_bpm} / ${r.summary_metrics.avg_spo2}`;
+                document.getElementById('rep-mental').textContent = r.summary_metrics.avg_mental;
+                document.getElementById('rep-risk').textContent = r.summary_metrics.health_risk_tier;
+
+                document.getElementById('rep-history-summary').innerHTML =
+                    `<div class="font-bold text-slate-800 mb-1">ประวัติการคัดกรองล่าสุด (${r.summary_metrics.total_screenings} ครั้ง):</div>` +
+                    (r.recent_history.map(h => `<div>• [${h.date}] ${h.symptom_summary} — ${h.meds_summary}</div>`).join('') || '<div>ไม่มีประวัติการเจ็บป่วยในระบบ</div>');
+                lucide.createIcons();
+            } else {
+                alert(data.message);
+            }
+        }
+
+        if (mobState.uid) {
+            document.getElementById('mob-login-uid').value = mobState.uid;
+            loginMobileUser();
+        }
+        lucide.createIcons();
+    </script>
+</body>
+</html>
