@@ -8,9 +8,6 @@ from groq import Groq
 
 app = Flask(__name__)
 
-# ==========================================
-# 1. ตั้งค่า Environment & ฐานข้อมูล Cloud
-# ==========================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_FILE = os.path.join(BASE_DIR, 'users_db.json')
 ADMIN_PASSWORD = os.environ.get("AURO_ADMIN_PASS", "auro2027")
@@ -182,9 +179,6 @@ def calculate_patient_risk(uid, info):
         "latest_mental": mental_raw or "-"
     }
 
-# ==========================================
-# 2. Web Pages Routes
-# ==========================================
 @app.route('/')
 def home():
     return render_template('mobile.html')
@@ -197,9 +191,6 @@ def mobile():
 def admin():
     return render_template('admin.html')
 
-# ==========================================
-# 3. User Account & Name/NFC Login APIs
-# ==========================================
 @app.route('/get_user_account', methods=['POST'])
 def get_user_account():
     db = load_db()
@@ -211,11 +202,9 @@ def get_user_account():
     matched_uid = None
     norm_uid = normalize_uid(raw_query)
 
-    # 1. ค้นหาจากรหัสบัตร NFC
     if norm_uid and norm_uid in db:
         matched_uid = norm_uid
     else:
-        # 2. ค้นหาจากชื่อ-นามสกุล (ตัดคำนำหน้า คุณ/นาย/นาง/นางสาว และช่องว่างออก)
         clean_input = re.sub(r'^(คุณ|นาย|นางสาว|นาง)\s*', '', raw_query).replace(' ', '').lower()
         for uid_key, info in db.items():
             db_name = re.sub(r'^(คุณ|นาย|นางสาว|นาง)\s*', '', str(info.get('name', ''))).replace(' ', '').lower()
@@ -290,9 +279,6 @@ def update_user_profile():
     save_db(db)
     return jsonify({"status": "success", "uid": uid, "user": db[uid]})
 
-# ==========================================
-# 4. Mobile AI Chat & Fast-Track Booking
-# ==========================================
 @app.route('/mobile_chat_triage', methods=['POST'])
 def mobile_chat_triage():
     db = load_db()
@@ -430,9 +416,6 @@ def create_fast_track():
     save_db(db)
     return jsonify({"status": "success", "fast_track": ft_obj})
 
-# ==========================================
-# 5. Kiosk Sync & Admin APIs
-# ==========================================
 @app.route('/dispense', methods=['POST'])
 def dispense_sync():
     db = load_db()
