@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURO Clinician & Admin — ระบบคัดกรองความเสี่ยงและฐานข้อมูลผู้ป่วย</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+        .font-body { font-family: 'IBM Plex Sans Thai', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+    <!-- Login Gate -->
+    <div id="admin-login-gate" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-xl border border-slate-200 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-teal-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="shield-check" class="w-8 h-8"></i>
+            </div>
+            <h1 class="text-xl font-bold text-slate-900">AURO Clinician & Admin</h1>
+            <p class="text-xs text-slate-500 font-body mt-1 mb-5">เข้าถึงฐานข้อมูลทางการรักษาและระบบจัดอันดับความเสี่ยงผู้ป่วย</p>
+            <input type="password" id="admin-pass-input" onkeypress="if(event.key==='Enter') loadAdminDashboard()" placeholder="รหัสผ่านผู้ดูแล (ค่าเริ่มต้น: auro2027)" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm mb-3 focus:outline-none focus:border-teal-600">
+            <button onclick="loadAdminDashboard()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm">
+                เข้าสู่ระบบหลังบ้าน
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="admin-main-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <header class="bg-slate-900 text-white rounded-3xl p-5 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-teal-500/20 text-teal-400 flex items-center justify-center">
+                    <i data-lucide="activity" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold">AURO Clinician & Risk Triage Dashboard</h1>
+                    <p class="text-xs text-slate-400 font-body">จัดอันดับผู้ป่วยตามเกณฑ์ความเสี่ยงทางการแพทย์และสุขภาพจิตจากสูงสุดลงต่ำสุด</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button onclick="loadAdminDashboard()" class="py-2 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>อัปเดตข้อมูลล่าสุด</span>
+                </button>
+                <a href="/" class="py-2 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium">กลับหน้าตู้ AURO</a>
+            </div>
+        </header>
+
+        <!-- Summary Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                <div class="text-xs text-slate-400 font-body">ผู้รับบริการในระบบทั้งหมด</div>
+                <div id="stat-total" class="text-3xl font-bold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-rose-50 rounded-2xl p-5 border-2 border-rose-500/40 shadow-xs">
+                <div class="text-xs text-rose-700 font-bold">🔴 ความเสี่ยงสูง (High Risk)</div>
+                <div id="stat-high" class="text-3xl font-bold text-rose-600 mt-1">0</div>
+            </div>
+            <div class="bg-amber-50 rounded-2xl p-5 border border-amber-300 shadow-xs">
+                <div class="text-xs text-amber-700 font-bold">🟡 เฝ้าระวังปานกลาง (Medium)</div>
+                <div id="stat-med" class="text-3xl font-bold text-amber-600 mt-1">0</div>
+            </div>
+            <div class="bg-emerald-50 rounded-2xl p-5 border border-emerald-200 shadow-xs">
+                <div class="text-xs text-emerald-700 font-bold">🟢 ความเสี่ยงต่ำ / ปกติ (Low)</div>
+                <div id="stat-low" class="text-3xl font-bold text-emerald-600 mt-1">0</div>
+            </div>
+        </div>
+
+        <!-- Ranked Patients List -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="text-base font-bold text-slate-900">รายชื่อผู้ป่วยเรียงลำดับตามคะแนนความเสี่ยง (สูงสุด → ต่ำสุด)</h2>
+                <input type="text" id="admin-search-input" onkeyup="filterAdminPatients()" placeholder="ค้นหาชื่อ หรือ รหัสบัตร NFC..." class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-body w-64 focus:outline-none focus:border-teal-600">
+            </div>
+
+            <div id="admin-patients-container" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <script>
+        let adminPassword = '';
+        let allPatientsCache = [];
+
+        async function loadAdminDashboard() {
+            const passInput = document.getElementById('admin-pass-input').value.trim();
+            if (passInput) adminPassword = passInput;
+
+            const res = await fetch('/api/admin/overview', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: adminPassword })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                document.getElementById('admin-login-gate').classList.add('hidden');
+                document.getElementById('admin-main-view').classList.remove('hidden');
+
+                document.getElementById('stat-total').textContent = data.stats.total_patients;
+                document.getElementById('stat-high').textContent = data.stats.high_risk;
+                document.getElementById('stat-med').textContent = data.stats.medium_risk;
+                document.getElementById('stat-low').textContent = data.stats.low_risk;
+
+                allPatientsCache = data.patients || [];
+                renderAdminPatients(allPatientsCache);
+            } else {
+                alert(data.message || 'รหัสผ่านไม่ถูกต้อง');
+            }
+        }
+
+        function filterAdminPatients() {
+            const q = document.getElementById('admin-search-input').value.trim().toLowerCase();
+            if (!q) return renderAdminPatients(allPatientsCache);
+            const filtered = allPatientsCache.filter(p => p.name.toLowerCase().includes(q) || p.uid.toLowerCase().includes(q));
+            renderAdminPatients(filtered);
+        }
+
+        function renderAdminPatients(list) {
+            const container = document.getElementById('admin-patients-container');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-sm text-slate-400 font-body">ไม่พบข้อมูลผู้ป่วย</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((p, index) => {
+                const lvl = p.risk.level;
+                const badgeClass = lvl === 'HIGH' ? 'bg-rose-600 text-white' : (lvl === 'MEDIUM' ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white');
+                const borderClass = lvl === 'HIGH' ? 'border-rose-300 bg-rose-50/30' : (lvl === 'MEDIUM' ? 'border-amber-200 bg-amber-50/20' : 'border-slate-200 bg-white');
+
+                const histHtml = p.history.length === 0
+                    ? `<div class="text-xs text-slate-400 font-body">ยังไม่มีประวัติการเข้ารับบริการ</div>`
+                    : p.history.map(h => `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs font-body">
+                            <div class="flex justify-between font-bold text-slate-700 mb-0.5">
+                                <span>📅 ${h.date} (${h.source || 'Kiosk'})</span>
+                                <span class="text-teal-700">สุขภาพใจ: ${h.mental_score || '-'}</span>
+                            </div>
+                            <div><strong>อาการ:</strong> ${h.symptom_summary}</div>
+                            <div class="text-slate-500"><strong>ผลตรวจ:</strong> ${h.vitals_summary}</div>
+                            <div class="text-teal-800"><strong>ยาที่จ่าย:</strong> ${h.meds_summary}</div>
+                        </div>
+                    `).join('');
+
+                return `
+                    <div class="rounded-2xl border-2 ${borderClass} p-5 transition">
+                        <div class="flex flex-wrap items-start justify-between gap-4">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">อันดับ #${index + 1}</span>
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">Risk Score: ${p.risk.score}/100 (${lvl})</span>
+                                    <span class="text-lg font-bold text-slate-900">${p.name}</span>
+                                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">NFC: ${p.uid}</span>
+                                    ${p.suspended ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">⛔ ระงับจ่ายยาชั่วคราว</span>` : ''}
+                                </div>
+                                <div class="text-xs text-slate-600 font-body mb-2">
+                                    อายุ: <strong>${p.age}</strong> ปี • แพ้ยา: <strong class="text-rose-600">${p.allergy}</strong> • โรคประจำตัว: <strong>${p.chronic}</strong> • เข้ารับบริการรวม <strong>${p.risk.total_visits}</strong> ครั้ง
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${p.risk.factors.map(f => `<span class="text-[11px] font-body px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700">⚠️ ${f}</span>`).join('')}
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="toggleSuspendPatient('${p.uid}', ${!p.suspended})" class="py-2 px-3.5 rounded-xl text-xs font-bold border ${p.suspended ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-rose-600 border-rose-300 hover:bg-rose-50'}">
+                                    ${p.suspended ? 'ปลดล็อกสิทธิ์รับยา' : 'ระงับสิทธิ์จ่ายยา'}
+                                </button>
+                                <button onclick="document.getElementById('hist-drawer-${p.uid}').classList.toggle('hidden')" class="py-2 px-3.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                                    ดูประวัติทั้งหมด (${p.history.length})
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="hist-drawer-${p.uid}" class="hidden mt-4 pt-4 border-t border-slate-200 space-y-2">
+                            ${histHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function toggleSuspendPatient(uid, shouldSuspend) {
+            let reason = '';
+            if (shouldSuspend) {
+                reason = prompt('ระบุเหตุผลในการระงับสิทธิ์จ่ายยาชั่วคราว (เช่น แนะนำให้พบแพทย์เพื่อตรวจเพิ่มเติม):', 'พบความเสี่ยงทางสุขภาพ แนะนำให้พบแพทย์ผู้เชี่ยวชาญก่อนรับยาเพิ่มเติม');
+                if (reason === null) return;
+            }
+            const res = await fetch('/api/admin/toggle_suspend', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: adminPassword, uid, suspended: shouldSuspend, reason })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                loadAdminDashboard();
+            }
+        }
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
