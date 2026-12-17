@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AURO Mobile — ผู้ช่วยสุขภาพส่วนตัว</title>
+    <link rel="icon" type="image/jpeg" href="/static/auro-logo.jpg">
+    <link rel="apple-touch-icon" href="/static/auro-logo.jpg">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#0d9488">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,25 +23,26 @@
         <!-- Mobile Header -->
         <header class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between sticky top-0 z-20">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-teal-500 text-slate-950 flex items-center justify-center font-bold">
-                    <i data-lucide="activity" class="w-5 h-5"></i>
-                </div>
+                <img src="/static/auro-logo.jpg" alt="AURO Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 shadow-sm">
                 <div>
                     <div class="font-bold text-base leading-tight">AURO Mobile</div>
                     <div class="text-[11px] text-teal-400 font-body" id="mobile-header-sub">ยังไม่ได้เข้าสู่ระบบ</div>
                 </div>
             </div>
-            <button id="btn-mobile-logout" onclick="logoutMobile()" class="hidden text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full text-slate-200 cursor-pointer">
-                ออกจากระบบ
-            </button>
+            <div class="flex items-center gap-1.5">
+                <a href="/admin" class="text-[11px] bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 px-2.5 py-1.5 rounded-full font-medium flex items-center gap-1">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>แอดมิน</span>
+                </a>
+                <button id="btn-mobile-logout" onclick="logoutMobile()" class="hidden text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full text-slate-200 cursor-pointer">
+                    ออกจากระบบ
+                </button>
+            </div>
         </header>
 
         <!-- ==================== VIEW 1: LOGIN / REGISTER ==================== -->
         <main id="view-login" class="flex-1 p-6 flex flex-col justify-center">
             <div class="text-center mb-8">
-                <div class="w-16 h-16 rounded-3xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-4 border border-teal-100">
-                    <i data-lucide="user-check" class="w-8 h-8"></i>
-                </div>
+                <img src="/static/auro-logo.jpg" alt="AURO Logo" class="w-20 h-20 rounded-3xl object-contain bg-white border border-slate-200 p-1.5 shadow-sm mx-auto mb-4">
                 <h1 class="text-2xl font-bold text-slate-900 mb-1">เข้าสู่ระบบสุขภาพส่วนตัว</h1>
                 <p class="text-xs text-slate-500 font-body">กรอกชื่อ-นามสกุล หรือรหัสบัตร NFC เพื่อซักประวัติล่วงหน้า</p>
             </div>
